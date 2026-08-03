@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>명성교회 말씀 도우미 · 프로토타입</title>
+<style>
+:root{
+  --navy:#1e3a5f; --navy-d:#152c49; --gold:#c9a227; --gold-l:#f3e9c8;
+  --bg:#f7f5f0; --card:#ffffff; --ink:#2a2f38; --ink-2:#5b6472; --line:#e5e0d5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px 80px}
+header{background:linear-gradient(135deg,var(--navy-d),var(--navy));color:#fff;padding:38px 20px 30px;text-align:center}
+header .badge{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:3px 14px;font-size:12px;letter-spacing:.08em;margin-bottom:14px;color:#f0e6c8}
+header h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+header p{margin-top:10px;font-size:14px;color:#c8d4e4}
+nav{display:flex;justify-content:center;gap:6px;background:var(--navy-d);padding:0 12px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+nav button{background:none;border:none;color:#aebdd2;font-size:14px;padding:13px 16px;cursor:pointer;border-bottom:3px solid transparent;font-family:inherit}
+nav button.on{color:#fff;border-bottom-color:var(--gold);font-weight:700}
+section{display:none;padding-top:28px}
+section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:16px;box-shadow:0 1px 3px rgba(30,58,95,.05)}
+h2{font-size:18px;color:var(--navy);margin-bottom:6px}
+.sub{font-size:13px;color:var(--ink-2);margin-bottom:16px}
+.searchbar{display:flex;gap:8px;margin-bottom:10px}
+.searchbar input{flex:1;padding:13px 16px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;outline:none}
+.searchbar input:focus{border-color:var(--navy)}
+.searchbar button{background:var(--navy);color:#fff;border:none;border-radius:10px;padding:0 22px;font-size:15px;cursor:pointer;font-family:inherit;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{background:var(--gold-l);border:1px solid #e2d49a;color:#7a6413;font-size:13px;border-radius:16px;padding:5px 13px;cursor:pointer}
+.chip:hover{background:#eee0ae}
+.result{border-left:4px solid var(--gold);background:#fdfcf8;border-radius:0 10px 10px 0;padding:14px 16px;margin-top:12px}
+.result .meta{font-size:12.5px;color:var(--ink-2);margin-bottom:6px}
+.result .meta b{color:var(--navy)}
+.result .txt{font-size:14.5px}
+.result mark{background:#ffe9a8;padding:0 2px;border-radius:3px}
+.result a{display:inline-block;margin-top:8px;font-size:13px;color:var(--navy);font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:#fff}
+.result a:hover{background:var(--gold-l)}
+.noresult{background:#fbf3f0;border-left:4px solid #c0654f;border-radius:0 10px 10px 0;padding:16px;margin-top:12px;font-size:14.5px}
+.noresult b{color:#a04a35}
+.qa{border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.qa .q{background:#f2efe7;padding:14px 18px;font-weight:700;font-size:15px;color:var(--navy);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.qa .q::after{content:'▾';color:var(--ink-2);transition:.2s}
+.qa.open .q::after{transform:rotate(180deg)}
+.qa .a{display:none;padding:16px 18px;font-size:14.5px}
+.qa.open .a{display:block}
+.qa .src{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px}
+.qa .src a{color:var(--navy);font-weight:700;text-decoration:none;display:inline-block;background:var(--gold-l);border-radius:8px;padding:3px 10px;margin:3px 4px 0 0;border:1px solid #e2d49a}
+.sermon{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;background:#fff}
+.sermon .date{min-width:92px;text-align:center;background:var(--navy);color:#fff;border-radius:10px;padding:8px 4px;font-size:12.5px;line-height:1.4}
+.sermon .date b{font-size:15px;display:block}
+.sermon h3{font-size:16px;color:var(--navy)}
+.sermon .sc{font-size:13px;color:#8a6d1a;margin:2px 0 6px;font-weight:700}
+.sermon p{font-size:13.5px;color:var(--ink-2)}
+.sermon .tags{margin-top:8px}
+.sermon .tags span{display:inline-block;font-size:12px;background:#eef1f6;color:var(--navy);border-radius:12px;padding:2px 10px;margin-right:5px}
+.sermon a{font-size:13px;color:var(--navy);font-weight:700}
+.rule{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.rule .n{min-width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.rule p{font-size:14.5px}
+.note{background:#eef3f9;border:1px solid #d3dfee;border-radius:10px;padding:14px 16px;font-size:13px;color:#3d5573;margin-top:18px}
+footer{text-align:center;font-size:12px;color:#9aa2ae;padding:30px 20px 40px}
+@media(max-width:600px){.sermon{flex-direction:column}.sermon .date{min-width:0;padding:6px 14px}}
+.smrbtn{display:inline-block;margin:10px 8px 0 0;font-size:13px;color:#fff;background:var(--navy);border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-family:inherit;font-weight:700}
+.smrbtn:hover{background:var(--navy-d)}
+.smr{display:none;margin-top:14px;border-top:2px solid var(--gold);background:#fdfbf4;border-radius:0 0 10px 10px;padding:18px 20px}
+.smr.on{display:block}
+.smr .smr-head{font-size:12px;letter-spacing:.12em;color:#8a6d1a;font-weight:700;margin-bottom:10px}
+.smr h4{font-size:14px;color:var(--navy);margin:14px 0 4px;padding-left:10px;border-left:3px solid var(--gold)}
+.smr p{font-size:13.5px;color:var(--ink);margin-bottom:2px}
+.smr .core{background:var(--gold-l);border:1px solid #e2d49a;border-radius:10px;padding:12px 14px;font-size:13.5px;margin-bottom:6px}
+.smr ul{margin:4px 0 0 18px}
+.smr li{font-size:13px;color:var(--ink-2);margin-bottom:3px}
+.smr .apply{background:#eef3f9;border:1px solid #d3dfee;border-radius:10px;padding:12px 14px;font-size:13.5px;margin-top:14px}
+.smr .apply b{color:var(--navy)}
+.wv-intro{background:var(--gold-l);border:1px solid #e2d49a;border-radius:12px;padding:16px 18px;font-size:13.5px;margin-bottom:14px;line-height:1.7}
+.wv-intro a{display:inline-block;margin-top:8px;font-size:13px;color:var(--navy);font-weight:700;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 12px}
+.wv-prog{position:relative;background:#e8e4d8;border-radius:10px;height:22px;margin-bottom:18px;overflow:hidden}
+.wv-prog span{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--navy),#2e5395);border-radius:10px}
+.wv-prog em{position:absolute;width:100%;text-align:center;font-style:normal;font-size:12px;color:#fff;line-height:22px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.wv-group{font-size:13px;font-weight:700;color:#8a6d1a;letter-spacing:.06em;margin:20px 0 10px;padding-bottom:5px;border-bottom:2px solid var(--gold)}
+.wvcard{display:flex;gap:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;background:#fff;align-items:flex-start}
+.wvcard.todo{background:#f6f4ee;border-style:dashed}
+.wvcard .num{min-width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.wvcard.todo .num{background:#b5ac97}
+.wvcard h3{font-size:15px;color:var(--navy)}
+.wvcard .q{font-size:13px;color:#8a6d1a;font-weight:700;margin:1px 0 5px}
+.wvcard p{font-size:13.5px;color:var(--ink-2)}
+.wvcard .meta{font-size:12.5px;color:var(--ink-2);margin-top:7px}
+.wvcard .meta b{color:var(--navy)}
+.wvcard a{display:inline-block;margin-top:7px;font-size:13px;color:var(--navy);font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:3px 10px;background:#fdfbf4}
+.wvcard a:hover{background:var(--gold-l)}
+.wvcard .soon{display:inline-block;margin-top:7px;font-size:12px;color:#8b8371;background:#eceadf;border-radius:8px;padding:3px 10px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">PROTOTYPE · 파일럿 데모</div>
+  <h1>명성교회 말씀 도우미</h1>
+  <p>김하나 담임목사님의 설교 말씀을 근거로 답을 찾아드립니다<br>(명성교회 유튜브 주일설교 3편 + 세계관 시리즈로 만든 시범 버전)</p>
+</header>
+<nav>
+  <button class="on" data-t="ask">말씀 찾기</button>
+  <button data-t="qa">예시 질문·답변</button>
+  <button data-t="wv">기독교적 세계관</button>
+  <button data-t="arch">설교 아카이브</button>
+  <button data-t="rules">답변 원칙</button>
+</nav>
+<div class="wrap">
+
+<section id="ask" class="on">
+  <div class="card">
+    <h2>궁금한 것을 물어보세요</h2>
+    <div class="sub">질문과 관련된 목사님의 설교 대목을 찾아 보여드립니다. 출처를 누르면 유튜브 영상의 해당 시점으로 이동합니다.</div>
+    <div class="searchbar">
+      <input id="q" type="text" placeholder="예: 기도 응답이 늦어질 때 어떻게 해야 하나요?" onkeydown="if(event.key==='Enter')doSearch()">
+      <button onclick="doSearch()">찾기</button>
+    </div>
+    <div class="chips">
+      <span class="chip" onclick="quick('조급한 마음 기다림')">조급할 때</span>
+      <span class="chip" onclick="quick('인내 시련')">시련과 인내</span>
+      <span class="chip" onclick="quick('기회 기도')">기회와 기도</span>
+      <span class="chip" onclick="quick('예배 온라인')">예배에 대해</span>
+      <span class="chip" onclick="quick('지름길 하나님의 길')">지름길의 유혹</span>
+    </div>
+    <div id="results"></div>
+    <div class="note">💡 <b>실제 서비스에서는</b> 여기서 찾은 설교 대목을 근거로 AI가 자연스러운 답변 문장을 만들어 드립니다(RAG 방식). 이 데모는 "근거를 정확히 찾아오는" 핵심 단계를 보여드리는 버전입니다.</div>
+  </div>
+</section>
+
+<section id="qa">
+  <div class="card">
+    <h2>실제 서비스에서는 이렇게 답합니다</h2>
+    <div class="sub">아래는 설교 3편을 근거로 AI가 생성한 답변 예시입니다. 모든 답변에는 반드시 출처가 붙습니다.</div>
+    <div id="qalist"></div>
+  </div>
+</section>
+
+<section id="wv">
+  <div class="card">
+    <h2>기독교적 세계관 10 — 토요새벽 시리즈</h2>
+    <div class="sub">김하나 담임목사님께서 2026년 6월 6일부터 '토요 새벽을 깨우는 가정' 예배에서 한 주에 하나씩 전하고 계신 성경적 세계관 시리즈입니다.</div>
+    <div class="wv-intro">
+      <b>"우리가 보는 눈이 우리의 삶을 만든다"</b> (개요 설교 · 2026.6.6 · 롬 12:1-2)<br>
+      세계관은 우리가 세상을 내다보는 창문이자 안경이며, 신학 지식이 아니라 매 순간 우리가 결정을 내리는 기준입니다. 다윗의 결정은 다윗의 세계관에서 나왔습니다. "예수님이라면 어떻게 하실까(WWJD)"에서 이제 <b>"예수님이라면 어떻게 보실까"</b>로 나아가야 합니다.
+      <a href="https://www.youtube.com/watch?v=Y8Xasn788JA" target="_blank">▶ 개요 설교 보기</a>
+    </div>
+    <div class="wv-prog"><span id="wvbar"></span><em id="wvtxt"></em></div>
+    <div id="wvlist"></div>
+  </div>
+</section>
+
+<section id="arch">
+  <div class="card">
+    <h2>설교 아카이브</h2>
+    <div class="sub">현재 시범 버전에 담긴 설교입니다. 실제 구축 시에는 유튜브 채널의 전체 설교로 확장됩니다.</div>
+    <div id="archlist"></div>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="card">
+    <h2>이 도우미의 답변 원칙</h2>
+    <div class="sub">'든든이' 사례처럼, 신뢰는 기술이 아니라 원칙에서 나옵니다.</div>
+    <div class="rule"><div class="n">1</div><p><b>목사님의 설교에 근거가 있는 내용만</b> 답합니다. 근거가 없으면 "이 부분은 목사님께 직접 여쭤보시길 권합니다"라고 안내합니다.</p></div>
+    <div class="rule"><div class="n">2</div><p>모든 답변에 <b>출처(설교 제목·날짜·영상 시점)</b>를 표시하여 원문 설교로 바로 연결합니다.</p></div>
+    <div class="rule"><div class="n">3</div><p>교리 논쟁, 타 교단 비판, 정치적 주제에는 <b>답하지 않습니다.</b></p></div>
+    <div class="rule"><div class="n">4</div><p>심방·상담이 필요한 사안은 AI가 대신하지 않고 <b>교역자 연결을 안내</b>합니다.</p></div>
+    <div class="rule"><div class="n">5</div><p>공개 전 <b>목사님과 당회의 검토·승인</b>을 거칩니다.</p></div>
+  </div>
+</section>
+
+</div>
+<footer>프로토타입 데모 · 설교 텍스트는 명성교회 유튜브 자막에서 추출되어 오탈자가 있을 수 있습니다 · 정식 구축 시 검수 과정을 거칩니다</footer>
+
+<script>
+const DATA = __DATA__;
+const QA = __QA__;
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById(b.dataset.t).classList.add('on');
+  };
+});
+
+/* ---------- search (character-bigram + word matching) ---------- */
+function bigrams(s){
+  s=s.replace(/[^가-힣a-zA-Z0-9]/g,'');
+  const out=new Set();
+  for(let i=0;i<s.length-1;i++) out.add(s.slice(i,i+2));
+  return out;
+}
+const STOP=['교회','하나님','예수님','목사님','여러분','우리','사람','말씀','성경','신앙','믿음이','어떻게','무엇','있나요','인가요','합니까','할까요','해야','하나요','됩니까','대해','대한'];
+function tokenize(q){
+  return q.split(/\s+/).map(w=>w.replace(/[?.,!]/g,'')).filter(w=>w.length>=2);
+}
+function distinctive(w){
+  const base=w.replace(/(은|는|이|가|을|를|에|에서|으로|로|의|도|만|이나|나)$/,'');
+  return base.length>=2 && !STOP.includes(w) && !STOP.includes(base) ? base : null;
+}
+function score(qWords,qBi,text){
+  let s=0;
+  const tBi=bigrams(text);
+  qBi.forEach(b=>{if(tBi.has(b))s+=1;});
+  qWords.forEach(w=>{
+    if(text.includes(w)) s+=w.length*3;
+    else if(w.length>=3 && text.includes(w.slice(0,w.length-1))) s+=w.length*1.5;
+  });
+  return s;
+}
+function fmt(t){const m=Math.floor(t/60),s=t%60;return m+'분 '+(s<10?'0':'')+s+'초';}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function highlight(text,words){
+  let out=esc(text);
+  words.forEach(w=>{
+    if(w.length<2)return;
+    const cands=[w];
+    if(w.length>=3)cands.push(w.slice(0,w.length-1));
+    cands.forEach(c=>{
+      out=out.split(c).join(''+c+'');
+    });
+  });
+  return out.replace(//g,'<mark>').replace(//g,'</mark>');
+}
+function quick(q){document.getElementById('q').value=q;doSearch();}
+function doSearch(){
+  const q=document.getElementById('q').value.trim();
+  const box=document.getElementById('results');
+  if(!q){box.innerHTML='';return;}
+  const qWords=tokenize(q), qBi=bigrams(q);
+  const dWords=qWords.map(distinctive).filter(Boolean);
+  const scored=[];
+  DATA.forEach(s=>{
+    s.chunks.forEach(c=>{
+      const sc=score(qWords,qBi,c.text);
+      const hasD=dWords.some(w=>{
+        const pre='(^|[^가-힣])';
+        if(new RegExp(pre+w).test(c.text))return true;
+        return w.length>=3&&new RegExp(pre+w.slice(0,w.length-1)).test(c.text);
+      });
+      if(sc>0)scored.push({s,c,sc,hasD});
+    });
+  });
+  scored.sort((a,b)=>(b.hasD-a.hasD)||(b.sc-a.sc));
+  const top=scored.slice(0,4).filter(x=>x.hasD&&x.sc>=scored[0]?.sc*0.25);
+  if(!top.length||scored[0].sc<6){
+    box.innerHTML='<div class="noresult"><b>이 질문에 대한 말씀은 아직 담겨 있지 않습니다.</b><br>현재 시범 버전에는 설교 3편만 담겨 있어요. 이 부분은 목사님께 직접 여쭤보시거나, 교역자에게 문의해 주시길 권합니다. (실제 구축 시 전체 설교 아카이브로 확장되면 답할 수 있는 범위가 크게 넓어집니다.)</div>';
+    return;
+  }
+  box.innerHTML=top.map(({s,c})=>`
+    <div class="result">
+      <div class="meta"><b>${s.title}</b> · ${s.date} ${s.service} · ${s.scripture}</div>
+      <div class="txt">"${highlight(c.text.length>320?c.text.slice(0,320)+'…':c.text,qWords)}"</div>
+      <a href="https://www.youtube.com/watch?v=${s.id}&t=${c.t}s" target="_blank">▶ 영상에서 이 대목 보기 (${fmt(c.t)}~)</a>
+    </div>`).join('');
+}
+
+/* ---------- example Q&A ---------- */
+const qalist=document.getElementById('qalist');
+qalist.innerHTML=QA.map((x,i)=>`
+  <div class="qa${i===0?' open':''}">
+    <div class="q" onclick="this.parentElement.classList.toggle('open')">${x.q}</div>
+    <div class="a">${x.a}
+      <div class="src">${x.src.length?('📖 출처: '+x.src.map(s=>{
+        const serm=DATA.find(d=>d.id===s.id);
+        return `<a href="https://www.youtube.com/watch?v=${s.id}&t=${s.t}s" target="_blank">${serm.title} (${serm.date}, ${fmt(s.t)}~)</a>`;
+      }).join('')):'🚫 출처 없음 → 답변하지 않고 안내로 대체'}</div>
+    </div>
+  </div>`).join('');
+
+/* ---------- archive ---------- */
+document.getElementById('archlist').innerHTML=DATA.map((s,i)=>{
+  const d=s.date.split('-');
+  return `
+  <div class="sermon">
+    <div class="date">${d[0]}<b>${d[1]}.${d[2]}</b></div>
+    <div style="flex:1">
+      <h3>${s.title}</h3>
+      <div class="sc">${s.scripture} · ${s.preacher}</div>
+      <p>${s.summary}</p>
+      <div class="tags">${s.topics.map(t=>'<span>#'+t+'</span>').join('')}</div>
+      <button class="smrbtn" onclick="toggleSmr(${i},this)">📄 1장 요약 보기</button>
+      <a href="https://www.youtube.com/watch?v=${s.id}" target="_blank" style="display:inline-block;margin-top:10px">▶ 유튜브에서 설교 전체 보기</a>
+      <div class="smr" id="smr${i}">
+        <div class="smr-head">설교 요약 · ${s.title} (${s.date}, ${s.scripture})</div>
+        <div class="core"><b>한 문장으로:</b> ${s.core}</div>
+        ${s.outline.map((o,n)=>`<h4>${n+1}. ${o.h}</h4><p>${o.p}</p>`).join('')}
+        <h4>설교에 담긴 예화</h4>
+        <ul>${s.illustrations.map(x=>'<li>'+x+'</li>').join('')}</ul>
+        <div class="apply"><b>삶으로:</b> ${s.application}</div>
+      </div>
+    </div>
+  </div>`;
+}).join('');
+function toggleSmr(i,btn){
+  const el=document.getElementById('smr'+i);
+  el.classList.toggle('on');
+  btn.textContent=el.classList.contains('on')?'📄 요약 접기':'📄 1장 요약 보기';
+}
+
+/* ---------- 기독교적 세계관 시리즈 ---------- */
+const WV=[
+ {n:1,name:'창조 세계관',q:'이 세상은 어디서 왔는가?',
+  p:'세상을 채우고 있는 물질과 생명체는 단순한 우연의 산물이 아니라 하나님의 창조물이다. 과학적 증명의 방법이 나쁜 것은 아니지만, 우리는 먼저 하나님의 말씀을 믿는 믿음으로 창조 세계관을 가져야 한다.',
+  date:'2026.06.13',title:'창조주를 기억하라',sc:'창세기 1:1-5',id:'EUryEA0cFdk',
+  core:'이 세상과 나 자신은 우연의 산물이 아니라 뜻과 목적을 가지고 하나님께서 손수 만드신 창조물이다. "태초에 하나님이 천지를 창조하시니라"(창 1:1)를 성경의 첫 문장부터 믿음으로 받아들이는 것 — 이것이 모든 세계관의 출발점이다.',
+  outline:[
+   {h:'조립되지 않은 가구는 가구가 아니다',p:'설명서와 부품이 아무리 정교해도 만드는 사람이 없으면 가구가 되지 않는다. 레고를 상자에 넣고 100만 년을 흔들어도 자동차 한 대 나오지 않는다. 훨씬 복잡한 우주가 우연히 조립됐다는 것은 믿기 어렵다. 생각하고 사랑하고 희생할 수 있는 존재는 우연히 생길 수 없다.'},
+   {h:'창조 세계관은 세상을 뒤집는다',p:'출애굽한 이스라엘은 만물을 신으로 섬기던 애굽 세계관에 젖어 있었다. 창세기 1장은 그들이 신으로 알던 하늘·궁창·거대한 동물이 모두 하나님의 피조물일 뿐임을 선포한다. 오늘도 돈·성공·인기를 신처럼 떠받들지만, 참 신은 오직 여호와 하나님뿐이다.'},
+   {h:'유물론·진화론이 답하지 못하는 것',p:'유물론은 "우리는 그냥 물질, 한 번 살다 간다"고 가르치며 도덕도 목적도 지운다. 그 극단이 사람을 자원으로 취급한 공산주의·나치즘이다. 진화론은 내가 왜 사는지, 어디로 가는지 한마디도 답하지 못한다. 우리 안에는 물질만이 아니라 하나님과 교제하는 영혼이 있다.'},
+   {h:'창조 세계관을 가진 사람은 무너지지 않는다',p:'BBC의 "지구 지수" 조사에서 담수는 73조 달러, 나무는 16조 달러의 가치로 환산됐다. 피조물 하나가 그런 가치라면 그것을 만드신 하나님, 그리고 그 창조 세계관은 셀 수 없는 가치를 지닌다. 그래서 그리스도인은 어려운 일을 만나도 "운이 없다"가 아니라 "하나님이 뜻 가운데 보내셨다"고 보며 무너지지 않는다.'},
+  ],
+  illustrations:['이케아·레고 조립 예화','애굽의 궁창 신앙과 창세기의 전복','공산주의·쿠바 혁명의 인간 경시','월드컵 주제곡 "It\'s in our DNA"','BBC 지구 지수(자연의 경제적 가치) 조사'],
+  application:'이번 한 주 만나는 사람과 나무 한 그루를 우연의 산물로 볼지, 하나님의 창조물로 볼지 물으며 살자. 내 삶의 가치가 느껴지지 않을 때에도 하나님이 나에게 목적과 뜻을 두셨음을 믿을 때, 세상이 하나님이 만드신 아름다운 세상으로 보이기 시작한다.'},
+
+ {n:2,name:'인간 존엄 세계관',q:'나는 누구인가?',
+  p:'인간됨의 답은 내 안이나 세상 여행이 아니라 성경에서, 하나님 안에서 발견된다. 하나님의 형상대로 지음받았기에 나를 건강하게 사랑할 수 있고, 어떤 사람도 함부로 대하거나 쉽게 포기할 수 없으며, 삶의 방향은 하나님의 빛을 비추는 쪽으로 향하게 된다.',
+  date:'2026.06.20',title:'당신은 누구입니까?',sc:'시편 139:13-16',id:'qayUVShR_MQ',
+  core:'인간은 스스로 자기 안에서 인간됨을 찾을 수 없다. 우리를 지으신 하나님께 시선을 돌릴 때 비로소 "나는 누구인가"의 답을 찾는다. 우리는 하나님의 형상대로, 심히 기묘하게, 하나님께 소중한 작품(포이에마)으로 지음받은 존재다.',
+  outline:[
+   {h:'인간을 설명하려는 여러 시도',p:'아리스토텔레스는 인간을 "이성적 동물"로 봤지만 동물과의 본질적 차이를 설명하지 못한다. 유교는 관계를 말하나 수평 관계뿐이고, 불교는 나를 비워 없애려 한다. 진화론은 인간을 복잡하게 진화한 동물로 격하시킨다. 톨스토이조차 50대에 "내가 누구인지 모르면 아무것도 모르는 것"이라며 결국 성경으로 돌아갔다.'},
+   {h:'인간은 하나님의 영광을 반사하는 존재',p:'조나단 에드워즈의 통찰처럼, 달이 스스로 빛나지 않고 태양 빛을 반사하듯 인간은 하나님의 영광을 반영하도록 지어졌다. 그래서 예수님을 만나 하나님의 빛이 임할 때 비로소 빛나는 인생이 된다. 좋은 대학·직업이 아이를 빛나게 하는 것이 아니라, 예수님을 만나는 것이 빛나게 한다.'},
+   {h:'하나님의 형상(이마고 데이)의 세 가지 의미',p:'① 도덕성 — 옳고 그름을 분별하고 추상적으로 사고하며 언어로 소통하는 능력. ② 관계성 — 성부·성자·성령의 사랑의 관계를 닮아 관계 속에서 살도록 지어졌고, 그래서 교회의 핵심은 관계다. ③ 청지기적 사명 — "다스리라"는 착취가 아니라 세상을 번성하게 하라는 부르심이다.'},
+   {h:'이 진실이 삶으로 연결되는 자리',p:'① 나를 다르게 본다 — 부족하고 실수 많아도 나는 하나님께 소중한 작품이다. ② 남을 다르게 본다 — 인종·피부색·눈 크기로 차별할 수 없다. 인종 차별은 신앙으로 배격해야 한다. ③ 삶의 방향이 달라진다 — 나를 통해 하나님이 영광 받으시도록 사는 것이 가장 아름다운 삶이다.'},
+  ],
+  illustrations:['어린이집 발표 "○○입니다"의 자기소개','아리스토텔레스·플라톤·유교·불교의 인간 이해','톨스토이의 실존적 위기와 성경','달빛처럼 반사하는 존재(조나단 에드워즈)','딸이 몇 시간 그려 가져온 그림 = 하나님의 작품'],
+  application:'집에 가서 거울을 볼 때 "나이가 언제 이렇게 들었나"가 아니라 "나는 하나님의 형상대로 지음받은 하나님의 작품"이라고 고백하자. 내 얼굴에서 그리스도의 빛이 나는지, 다른 사람의 얼굴에서 그 빛을 발견하는지 살피며 서로를 존중하며 살자.'},
+
+ {n:3,name:'타락과 죄의 세계관',q:'왜 세상은 이렇게 망가져 있는가?',
+  p:'하나님이 좋게 만드신 세상에 아픔과 악이 넘치는 이유는 죄 때문이다. 인간은 스스로 죄인임을 인정하고 싶어 하지 않지만, 죄를 직시해야 복음이 보인다. 에덴의 문은 닫혔지만 예수님께서 십자가로 그 문을 다시 열어 주셨다.',
+  date:'2026.06.27',title:'왜 세상은 이렇게 아픈가',sc:'창세기 3:1-6',id:'00VVLXBtiSc',
+  core:'하나님이 좋게 지으신 세상에 전쟁·착취·아픔이 넘치는 이유는 죄 때문이다. 세상은 악을 진화·환경·심리로 변명하지만, 성경은 악이 "내 밖"이 아니라 "내 안"에서 나왔다고 말한다. 죄의 크기를 알아야 은혜의 크기와 기쁨을 알 수 있다.',
+  outline:[
+   {h:'개인은 부인해도 사회는 악으로 가득하다',p:'UN에서 일하던 한 자매는 "나는 죄인이라 생각하지 않는다"고 했다. 그러나 전쟁, 인신매매, 이기심으로 남을 해치는 일이 오늘도 수천 건 일어난다. 어린아이조차 좋은 것을 알면서도 할 힘이 없고, 하지 말라는 것은 하고 싶어 한다.'},
+   {h:'악은 환경이 아니라 내 안에서 나온다',p:'세상은 악을 진화의 산물, 사회 구조, 가난, 교육 부족으로 설명하며 늘 남에게 책임을 돌린다. 영화 속 한니발조차 "내 문제는 환경이 아니라 나 자신"이라 말한다. 죄를 직시하지 못하면 죄도 은혜도 모른다.'},
+   {h:'죄를 알아야 은혜의 기쁨을 안다',p:'500원짜리 빵값을 대신 내주면 기쁨이 작지만, 큰 빚을 대신 갚아 주면 기쁨이 크다. 우리의 크나큰 죄를 주님께서 사하셨다는 것을 알 때 참된 기쁨과 감격이 온다. 이것이 우리가 죄를 알아야 하는 이유다.'},
+   {h:'뱀의 세 단계와 닫힌 에덴의 문',p:'뱀은 하나님의 말씀을 왜곡하고 → 부정하고 → 동기를 의심하게 한다(이단의 수법과 같다). 아담과 하와는 에덴에서 쫓겨나고 그룹 천사가 불칼로 길을 막는다. 그러나 성경의 참된 메시지는, 예수님께서 그 닫힌 문을 십자가로 다시 열어 주셨다는 것이다.'},
+  ],
+  illustrations:['영국 버스에서 만난 UN 자매 "나는 죄인이 아니다"','영화 <양들의 침묵>의 한니발','대신 내주는 계산서 — 빵값 vs 큰 빚','뱀의 세 단계 유혹(왜곡·부정·의심)','불칼로 막힌 에덴의 문과 십자가'],
+  application:'내 밖의 환경이 아니라 내 안의 죄를 직시하자. 죄를 알수록 나를 위해 십자가에서 값을 치르신 예수님의 은혜가 얼마나 큰지 보이고, 그 감격으로 죄악된 세상에서도 소망으로 살아가게 된다.'},
+
+ {n:4,name:'구원의 세계관',q:'망가진 우리는 어떻게 회복되는가?',
+  p:'구원의 핵심은 "우리가 우리를 구원할 수 없다"는 것이다. 선행이나 명상이 아니라 오직 예수 그리스도의 보혈로만 회복된다. 이 구원관이 분명할 때 우리는 겸손해지고, 죄에서 승리하는 길은 주님을 사랑하며 주님과 시간을 함께 보내는 것이다.',
+  date:'2026.07.11',title:'어떻게 회복될 수 있을까?',sc:'로마서 3:23-26',id:'nrD8zDIGM90',
+  core:'구원의 핵심은 "우리가 우리를 구원할 수 없다"는 것이다. 하나님은 공의로운 재판장이시라 죄를 눈감지 않으시고, 그 죗값은 오직 예수 그리스도께서 화목제물이 되어 치러 주셨다. 이 구원관이 분명할 때 우리는 겸손해진다.',
+  outline:[
+   {h:'우리는 스스로 죗값을 치를 수 없다',p:'고장 난 선풍기를 끙끙대다 결국 서비스 센터에 보냈듯, 우리는 우리 문제를 스스로 고칠 수 없다. 하이델베르크 요리문답은 하나님의 의가 만족되려면 죗값이 치러져야 하며, 그 값을 치르신 분이 예수 그리스도라고 말한다. 착하게 사는 것으로는 해결되지 않는다.'},
+   {h:'질그릇으로는 침몰하는 배를 못 구한다',p:'유리 빌딩에 갇힌 새가 날개가 있어도 출구를 못 찾듯, 우리도 스스로는 길을 찾지 못한다. 침몰하는 배를 종이컵이든 양동이든 퍼내서 구할 수 없다. 아무리 위대한 피조물도 피조물일 뿐, 남보다 조금 더 도덕적일 뿐 죄에서 자유롭지 못하다.'},
+   {h:'믿음으로만, 오직 예수로만',p:'창세기 3장 "여자의 후손이 뱀의 머리를 밟으리라"부터 구원은 예고됐다. 예수님이 신이기만 하거나 사람이기만 했다면 우리는 구원받을 수 없다. 내 뜻대로가 아니라 하나님의 말씀대로 믿을 때 그 말씀의 능력이 삶에 들어온다.'},
+   {h:'화목제물 되신 예수, 짐을 지시는 주님',p:'화목제물(힐라스테리온)은 속죄소를 뜻한다. 예수님이 우리의 화목제물이 되셨다. 목회의 짐도, 인생의 죄의 무게도 내가 다 지려 하지 말고 주님께 맡기라. "수고하고 무거운 짐 진 자"는 다 주님께로 가야 한다.'},
+  ],
+  illustrations:['고장 난 선풍기를 결국 서비스 센터에 보낸 이야기','유리 빌딩에 갇혀 출구를 못 찾는 새','종이컵·양동이로 침몰하는 배를 구할 수 없음','마약 중독에서 예수님 만나 회복된 정치인 아들','속죄소(화목제물, 힐라스테리온)의 의미'],
+  application:'내 힘·도덕·노력으로 구원을 이루려는 교만을 내려놓고, 오직 예수 그리스도의 보혈을 믿음으로 고백하자. 인생의 죄와 무거운 짐을 스스로 짊어지지 말고 주님께 맡기며, 주님을 사랑하고 함께 시간을 보내는 삶으로 죄에서 승리하자.'},
+
+ {n:5,name:'하나님 나라 세계관',q:'역사는 어디로 가고 있는가?',
+  p:'하나님의 나라는 이 땅 가운데도 있고 장차 완성될 나라로도 있다. 겨자씨와 누룩의 비유처럼 하나님 나라는 작게 시작하지만 자라나 온 세상을 변화시킨다. 역사는 우연히 흘러가는 것이 아니라 하나님 나라의 완성을 향해 가고 있다.',
+  date:'2026.07.25',title:'역사는 어디로 가고 있는가',sc:'마태복음 13:31-33',id:'Kl1he-6j8c0',
+  core:'역사는 우연히 흘러가는 사건들의 모임이 아니라 지금 하나님께서 쓰고 계시는 한 편의 이야기다. 그리고 그 마지막 장은 심판과 멸망이 아니라 "모든 것이 하나님 안에서 회복된다"이다. 결말을 아는 사람은 오늘의 힘든 장면을 이겨낼 수 있다.',
+  outline:[
+   {h:'결말을 알면 오늘을 이길 수 있다',p:'실험에 따르면 우리 팀의 승리를 알고 보는 경기가 생중계보다 더 즐겁고 부담이 덜하다. 무서운 책도 "끝에 이 사람이 이긴다"는 걸 알면 견딜 수 있다. 역사의 결말을 아는 그리스도인은 지금의 고난을 소망으로 통과한다.'},
+   {h:'역사의 주관자는 하나님이시다',p:'나치가 온 세상을 삼킬 듯했지만 그렇게 끝나지 않았고, 공산주의도 거의 다 무너졌다. 예수님은 "나라가 임하시오며 뜻이 하늘에서 이룬 것같이 땅에서도 이루어지이다"(마 6:10)라고 기도하라 하셨다. 오늘 이 땅과 우리 가정에 하나님의 뜻이 이루어진다.'},
+   {h:'세 가지 역사관',p:'① 순환적 역사관 — 봄여름가을겨울처럼 되풀이될 뿐 아무데도 가지 않는다(제자리 도는 바퀴). ② 목적 없는 진보의 역사관 — 20세기 초 인간 진보를 낙관했으나 1차 세계대전으로 무너졌다(똑똑함과 선함은 별개다). ③ 성경적 역사관 — 역사는 하나님께서 쓰고 계신 이야기이며 회복을 향해 간다.'},
+   {h:'마지막 장은 온전한 회복이다',p:'세상의 마지막은 암흑이 아니라 하나님께서 예비하신 새 예루살렘과 새 땅이다. 죽음의 어둠 속으로 들어가도 거기서 예수님을 만나고 새로운 세상이 있다는 확신. 인간만이 아니라 창조 세계 전체가 회복되는 은혜를 누리게 된다.'},
+  ],
+  illustrations:['결과를 알고 보는 스포츠 경기 실험','"끝에 이 사람이 이긴다"고 알려주는 무서운 책','나치·공산주의의 몰락과 역사의 주관자','제자리를 도는 바퀴(순환적 역사관)','1차 세계대전과 진보 낙관론의 붕괴'],
+  application:'지금의 힘든 장면에 매몰되지 말고 하나님이 쓰고 계신 이야기의 결말 — 온전한 회복 — 을 붙잡자. 역사의 주관자가 하나님이심을 믿기에, 내 삶과 가정과 세상에 하나님의 뜻이 이루어질 것을 소망하며 오늘을 이겨내자.'},
+
+ {n:6,name:'청지기 세계관',q:'내 것은 누구의 것인가?',
+  p:'나에게 주신 모든 것은 하나님께서 청지기로 맡기신 것이다. 일도, 봉사도, 가정도 청지기의 마음으로 돌보는 자세가 필요하다. (개요 설교에서 소개된 내용)'},
+ {n:7,name:'공동체와 교회의 세계관',q:'왜 신앙은 함께인가?',
+  p:'신앙은 혼자 도 닦는 것이 아니다. 교회는 부딪히고 깨어지고 함께 짐을 지고 서로 사랑하며 주님을 만나는 곳으로, 공동체는 기독교의 핵심 중의 핵심이다. (개요 설교에서 소개된 내용)'},
+ {n:8,name:'진리의 세계관',q:'무엇이 진리인가?',
+  p:'"진리를 알지니 진리가 너희를 자유롭게 하리라." 무엇이 진짜이고 무엇이 옳은지를 뉴스나 여론이 아니라 하나님의 말씀에서 찾아야 한다. (개요 설교에서 소개된 내용)'},
+ {n:9,name:'소명과 일의 세계관',q:'나는 어떤 일을 하며 살아야 하는가?',
+  p:'나는 왜 사는가, 직업과 내가 하는 일들은 어떤 의미인가에 대한 말씀. (개요 설교에서 소개된 내용)'},
+ {n:10,name:'샬롬과 회복의 세계관',q:'우리가 바라는 세상은 무엇인가?',
+  p:'이 세상을 어떻게 회복하고 돌봐야 하는지, 우리가 소망하는 샬롬의 세상에 대한 말씀. (개요 설교에서 소개된 내용)'},
+];
+const WV_GROUPS=[
+ {t:'Ⅰ. 우리는 어떤 존재인가 (1~3)',from:1,to:3},
+ {t:'Ⅱ. 하나님이 무엇을 하시는가 (4~5)',from:4,to:5},
+ {t:'Ⅲ. 우리는 어떻게 살 것인가 (6~10)',from:6,to:10},
+];
+const aired=WV.filter(w=>w.id).length;
+document.getElementById('wvbar').style.width=(aired/10*100)+'%';
+document.getElementById('wvtxt').textContent='시리즈 진행: '+aired+' / 10편 (매주 토요새벽, 계속 업데이트)';
+document.getElementById('wvlist').innerHTML=WV_GROUPS.map(g=>
+  '<div class="wv-group">'+g.t+'</div>'+
+  WV.filter(w=>w.n>=g.from&&w.n<=g.to).map(w=>`
+  <div class="wvcard${w.id?'':' todo'}">
+    <div class="num">${w.n}</div>
+    <div style="flex:1">
+      <h3>${w.name}</h3>
+      <div class="q">${w.q}</div>
+      <p>${w.p}</p>
+      ${w.id?`<div class="meta"><b>${w.title}</b> · ${w.date} 토요새벽 · ${w.sc}</div>
+      <button class="smrbtn" onclick="toggleWv(${w.n},this)">📄 1장 요약 보기</button>
+      <a href="https://www.youtube.com/watch?v=${w.id}" target="_blank" style="border:1px solid var(--line);border-radius:8px;padding:3px 10px;background:#fdfbf4;margin-left:6px;text-decoration:none">▶ 설교 영상 보기</a>
+      <div class="smr" id="wvsmr${w.n}">
+        <div class="smr-head">설교 요약 · ${w.name} — "${w.title}" (${w.date}, ${w.sc})</div>
+        <div class="core"><b>한 문장으로:</b> ${w.core}</div>
+        ${w.outline.map((o,i)=>`<h4>${i+1}. ${o.h}</h4><p>${o.p}</p>`).join('')}
+        <h4>설교에 담긴 예화</h4>
+        <ul>${w.illustrations.map(x=>'<li>'+x+'</li>').join('')}</ul>
+        <div class="apply"><b>삶으로:</b> ${w.application}</div>
+      </div>`:
+      `<span class="soon">🕊 다음 토요새벽에 계속됩니다</span>`}
+    </div>
+  </div>`).join('')
+).join('');
+function toggleWv(n,btn){
+  const el=document.getElementById('wvsmr'+n);
+  el.classList.toggle('on');
+  btn.textContent=el.classList.contains('on')?'📄 요약 접기':'📄 1장 요약 보기';
+}
+</script>
+</body>
+</html>
