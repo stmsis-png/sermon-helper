@@ -300,16 +300,16 @@ document.getElementById('archlist').innerHTML=DATA.map((s,i)=>{
       <div class="sc">${s.scripture} · ${s.preacher}</div>
       <p>${s.summary}</p>
       <div class="tags">${s.topics.map(t=>'<span>#'+t+'</span>').join('')}</div>
-      <button class="smrbtn" onclick="toggleSmr(${i},this)">📄 1장 요약 보기</button>
+      ${(s.outline&&s.outline.length)?`<button class="smrbtn" onclick="toggleSmr(${i},this)">📄 1장 요약 보기</button>`:''}
       <a href="https://www.youtube.com/watch?v=${s.id}" target="_blank" style="display:inline-block;margin-top:10px">▶ 유튜브에서 설교 전체 보기</a>
-      <div class="smr" id="smr${i}">
+      ${(s.outline&&s.outline.length)?`<div class="smr" id="smr${i}">
         <div class="smr-head">설교 요약 · ${s.title} (${s.date}, ${s.scripture})</div>
         <div class="core"><b>한 문장으로:</b> ${s.core}</div>
         ${s.outline.map((o,n)=>`<h4>${n+1}. ${o.h}</h4><p>${o.p}</p>`).join('')}
         <h4>설교에 담긴 예화</h4>
         <ul>${s.illustrations.map(x=>'<li>'+x+'</li>').join('')}</ul>
         <div class="apply"><b>삶으로:</b> ${s.application}</div>
-      </div>
+      </div>`:''}
     </div>
   </div>`;
 }).join('');
