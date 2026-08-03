@@ -99,12 +99,13 @@ footer{text-align:center;font-size:12px;color:#9aa2ae;padding:30px 20px 40px}
 <header>
   <div class="badge">PROTOTYPE · 파일럿 데모</div>
   <h1>명성교회 말씀 도우미</h1>
-  <p>김하나 담임목사님의 설교 말씀을 근거로 답을 찾아드립니다<br>(명성교회 유튜브 주일설교 3편 + 세계관 시리즈로 만든 시범 버전)</p>
+  <p>김하나 담임목사님의 설교 말씀을 근거로 답을 찾아드립니다<br>(명성교회 유튜브 주일설교 + 세계관·십계명 시리즈로 만든 시범 버전)</p>
 </header>
 <nav>
   <button class="on" data-t="ask">말씀 찾기</button>
   <button data-t="qa">예시 질문·답변</button>
   <button data-t="wv">기독교적 세계관</button>
+  <button data-t="tc">십계명</button>
   <button data-t="arch">설교 아카이브</button>
   <button data-t="rules">답변 원칙</button>
 </nav>
@@ -149,6 +150,20 @@ footer{text-align:center;font-size:12px;color:#9aa2ae;padding:30px 20px 40px}
     </div>
     <div class="wv-prog"><span id="wvbar"></span><em id="wvtxt"></em></div>
     <div id="wvlist"></div>
+  </div>
+</section>
+
+<section id="tc">
+  <div class="card">
+    <h2>십계명 — 저녁예배 시리즈</h2>
+    <div class="sub">김하나 담임목사님께서 2026년 8월 2일부터 주일 저녁(찬양)예배에서 십계명을 한 계명씩 이어서 전하고 계신 시리즈입니다.</div>
+    <div class="wv-intro">
+      <b>"십계명의 시작 이야기"</b> (개요 설교 · 2026.8.2 · 신명기 5:1-6)<br>
+      십계명은 옛 조상이 아니라 <b>'오늘 여기 살아 있는 우리'와 세우신 언약</b>이며, 하나님 백성의 정체성입니다. 그 기초는 지켜야 할 규칙이 아니라 "나는 너를 애굽에서 인도하여 낸 여호와"라는 <b>구원의 은혜</b> — 규칙보다 은혜가 먼저입니다.
+      <a href="https://www.youtube.com/watch?v=yTcQ8mGm7uM" target="_blank">▶ 개요 설교 보기</a>
+    </div>
+    <div class="wv-prog"><span id="tcbar"></span><em id="tctxt"></em></div>
+    <div id="tclist"></div>
   </div>
 </section>
 
@@ -1317,6 +1332,85 @@ document.getElementById('wvlist').innerHTML=WV_GROUPS.map(g=>
 ).join('');
 function toggleWv(n,btn){
   const el=document.getElementById('wvsmr'+n);
+  el.classList.toggle('on');
+  btn.textContent=el.classList.contains('on')?'📄 요약 접기':'📄 1장 요약 보기';
+}
+
+/* ---------- 십계명 저녁예배 시리즈 ---------- */
+const TC_INTRO={
+  core:'십계명은 옛 조상이 아니라 "오늘 여기 살아 있는 우리"와 세우신 언약이며, 하나님 백성의 정체성이다. 그 정체성의 기초는 지켜야 할 규칙이 아니라 "나는 너를 애굽에서 인도하여 낸 여호와"라는 구원의 은혜다 — 규칙보다 은혜가 먼저다.',
+  outline:[
+   {h:'광야에서 가장 중요한 사건은 십계명',p:'만나·메추라기·구름기둥·불기둥도 중요하지만, 광야(다바르)의 핵심은 하나님의 말씀을 받은 것이다. 어떤 어려움을 만나도 그 자리에서 하나님의 말씀을 받으면 살아난다. 이스라엘의 정체성은 기적이 아니라 이 계명(말씀)이다.'},
+   {h:'정체성은 시간·공간이 아니라 하나님과의 관계',p:'주일(시간)·가정(공간)도 정체성이지만 완전하지 않다(해외 시차, 천국에 계신 부모). 변치 않는 정체성은 하나님과의 관계이며, 그것이 율법(십계명)에 가장 선명히 드러난다. 성정체성이 흔들리는 시대에 보수·진보가 아니라 하나님의 창조 질서를 붙들어야 한다.'},
+   {h:'옛날이 아니라 오늘 우리에게 주신 언약',p:'"이 언약은 조상들과 세우신 것이 아니요 오늘 여기 살아 있는 우리와 세우신 것이라"(신 5:3). 40년 전, 아니 3,500년 전의 것이 아니라 오늘 나에게 주신 하나님의 유산이다(미국 수정헌법을 목숨처럼 여기듯). 그래서 듣고 → 배우며 → 지켜 행하라(신 5:1).'},
+   {h:'부모가 먼저 배워 자녀에게 전수하라',p:'신앙 교육의 전초기지는 가정이다. 수학은 학원에서 배울 수 있어도, 부모가 하나님을 모르면 자녀에게 하나님을 전할 수 없다(랍비 문서: 부모가 먼저 다시 배워야 한다). 정체성은 규칙 이전에 하나님과의 인격적 만남에서 시작된다 — 그래서 중고등부 수련회가 영혼을 살리는 일이다.'},
+   {h:'규칙보다 은혜가 먼저다',p:'"나는 너를 애굽 땅 종 되었던 집에서 인도하여 낸 여호와"(신 5:6). 십계명을 주신 근본 이유는 "내가 너를 구원하였고 사랑하기 때문"이다. 아침마다 깨워도 안 일어나는 자식을 버리지 않는 부모처럼, 하나님과의 관계는 규칙이 아니라 은혜가 먼저다. 규칙이 은혜를 잡아먹으면 안식일에 병자도 못 고치는 신앙이 된다.'},
+  ],
+  illustrations:['광야=다바르(말씀)와 같은 어원','해외 시차로 흔들리는 "시간" 정체성, 천국에 계신 부모','J.K. 롤링의 성정체성 발언','미국 수정헌법을 목숨처럼 여기는 이유','아침마다 안 일어나는 자식을 깨우는 부모의 은혜','안식일에 병자를 고치신 예수님'],
+  application:'십계명을 "지켜야 할 규칙 목록"이 아니라 "나를 구원하신 하나님과의 관계"로 받자. 먼저 내가 하나님을 인격적으로 만나 알고, 그 은혜 위에서 자녀에게 신앙을 전수하자. 완벽하지 않아도 이미 구원받은 은혜 가운데 계명을 사랑으로 지키자.',
+  ts:[68,560,913,1158,2095]
+};
+const TC=[
+ {n:1,cmd:'나 외에는 다른 신들을 네게 두지 말라',ref:'신명기 5:7',theme:'오직 하나님만 예배하라'},
+ {n:2,cmd:'우상을 만들지 말고 그것에 절하지 말라',ref:'신명기 5:8-10',theme:'하나님을 내 방식대로 형상화하지 말라'},
+ {n:3,cmd:'하나님의 이름을 망령되이 일컫지 말라',ref:'신명기 5:11',theme:'하나님의 이름을 함부로·헛되이 쓰지 말라'},
+ {n:4,cmd:'안식일을 지켜 거룩하게 하라',ref:'신명기 5:12-15',theme:'하루를 구별해 하나님께 드리고 쉼을 누리라'},
+ {n:5,cmd:'네 부모를 공경하라',ref:'신명기 5:16',theme:'약속이 있는 첫 계명 — 부모를 공경하라'},
+ {n:6,cmd:'살인하지 말라',ref:'신명기 5:17',theme:'생명은 하나님의 것, 미움까지 다스리라'},
+ {n:7,cmd:'간음하지 말라',ref:'신명기 5:18',theme:'언약의 순결과 신실함을 지키라'},
+ {n:8,cmd:'도둑질하지 말라',ref:'신명기 5:19',theme:'남의 것을 취하지 말고 정직하라'},
+ {n:9,cmd:'거짓 증거하지 말라',ref:'신명기 5:20',theme:'진실을 말하고 이웃을 해치지 말라'},
+ {n:10,cmd:'네 이웃의 것을 탐내지 말라',ref:'신명기 5:21',theme:'마음의 욕심까지 다루는 계명'},
+];
+const TC_GROUPS=[
+ {t:'Ⅰ. 하나님을 향한 계명 (1~4)',from:1,to:4},
+ {t:'Ⅱ. 이웃을 향한 계명 (5~10)',from:5,to:10},
+];
+// 개요 설교를 검색에도 반영 (전역 SEARCH 확장은 생략, 탭 표시에 집중)
+const tcAired=TC.filter(t=>t.id).length; // 아직 각 계명 설교 전 → 0
+document.getElementById('tcbar').style.width=(tcAired/10*100)+'%';
+document.getElementById('tctxt').textContent='시리즈 진행: 개요 완료 · 계명 '+tcAired+' / 10편 (매주 저녁예배, 계속 업데이트)';
+document.getElementById('tclist').innerHTML=
+  // 개요 설교 카드 (요약 포함)
+  `<div class="wv-group">개요 설교</div>
+   <div class="wvcard">
+     <div class="num" style="background:var(--gold);color:#3a2e00">開</div>
+     <div style="flex:1">
+       <h3>십계명의 시작 이야기</h3>
+       <div class="q">십계명은 왜, 누구를 위해 주셨는가?</div>
+       <p>${TC_INTRO.core}</p>
+       <div class="meta"><b>2026.08.02 주일찬양예배</b> · 신명기 5:1-6 · 김하나 담임목사</div>
+       <button class="smrbtn" onclick="toggleTc('intro',this)">📄 1장 요약 보기</button>
+       <a href="https://www.youtube.com/watch?v=yTcQ8mGm7uM" target="_blank" style="border:1px solid var(--line);border-radius:8px;padding:3px 10px;background:#fdfbf4;margin-left:6px;text-decoration:none">▶ 설교 영상 보기</a>
+       <div class="smr" id="tcsmrintro">
+         <div class="smr-head">설교 요약 · 십계명의 시작 이야기 (2026-08-02, 신명기 5:1-6)</div>
+         <div class="core"><b>한 문장으로:</b> ${TC_INTRO.core}</div>
+         ${TC_INTRO.outline.map((o,i)=>`<h4>${i+1}. ${o.h}</h4><p>${o.p}</p>`).join('')}
+         <h4>설교에 담긴 예화</h4>
+         <ul>${TC_INTRO.illustrations.map(x=>'<li>'+x+'</li>').join('')}</ul>
+         <div class="apply"><b>삶으로:</b> ${TC_INTRO.application}</div>
+       </div>
+     </div>
+   </div>` +
+  // 10계명 카드
+  TC_GROUPS.map(g=>
+    '<div class="wv-group">'+g.t+'</div>'+
+    TC.filter(w=>w.n>=g.from&&w.n<=g.to).map(w=>`
+    <div class="wvcard${w.id?'':' todo'}">
+      <div class="num">${w.n}</div>
+      <div style="flex:1">
+        <h3>${w.cmd}</h3>
+        <div class="q">${w.theme} · ${w.ref}</div>
+        ${w.id?`<div class="meta"><b>${w.title}</b> · ${w.date} 저녁예배</div>
+        <button class="smrbtn" onclick="toggleTc(${w.n},this)">📄 1장 요약 보기</button>
+        <a href="https://www.youtube.com/watch?v=${w.id}" target="_blank" style="border:1px solid var(--line);border-radius:8px;padding:3px 10px;background:#fdfbf4;margin-left:6px;text-decoration:none">▶ 설교 영상 보기</a>
+        <div class="smr" id="tcsmr${w.n}"></div>`:
+        `<span class="soon">🕊 다음 저녁예배에 계속됩니다</span>`}
+      </div>
+    </div>`).join('')
+  ).join('');
+function toggleTc(n,btn){
+  const el=document.getElementById('tcsmr'+n);
   el.classList.toggle('on');
   btn.textContent=el.classList.contains('on')?'📄 요약 접기':'📄 1장 요약 보기';
 }
